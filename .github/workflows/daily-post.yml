@@ -1,8 +1,16 @@
+
 name: Daily Telegram Post
 
 on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'JesterAppeal/JesterAppeal/**'
+      - '.github/workflows/daily-post.yml'
+
   schedule:
-    - cron: "0 9 * * *"
+    - cron: "0 * * * *"
 
   workflow_dispatch:
 
@@ -17,19 +25,41 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Restore Native AOT
+        id: native-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: publish
+          key: native-aot-linux-x64-${{ hashFiles('JesterAppeal/JesterAppeal/**') }}
+
       - name: Setup .NET
+        if: steps.native-cache.outputs.cache-hit != 'true'
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
       - name: Install Native AOT dependencies
+        if: steps.native-cache.outputs.cache-hit != 'true'
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
 
       - name: Publish Native AOT
-        run: dotnet publish DailyTelegramGenerator.csproj -c Release -r linux-x64 --self-contained true -o ./publish
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        run: dotnet publish JesterAppeal/JesterAppeal/JesterAppeal.csproj -c Release -r linux-x64 --self-contained true -o ./publish
+
+      - name: Save Native AOT
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: publish
+          key: native-aot-linux-x64-${{ hashFiles('JesterAppeal/JesterAppeal/**') }}
+
+      - name: Prepare executable
+        if: github.event_name != 'push'
+        run: chmod +x ./publish/JesterAppeal
 
       - name: Publish to Telegram
+        if: github.event_name != 'push'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: ./publish/DailyTelegramGenerator
+        run: ./publish/JesterAppeal
