@@ -10,7 +10,7 @@ on:
       - '.github/workflows/daily-post.yml'
 
   schedule:
-    - cron: "0 * * * *"
+    - cron: "17 * * * *"
 
   workflow_dispatch:
 
