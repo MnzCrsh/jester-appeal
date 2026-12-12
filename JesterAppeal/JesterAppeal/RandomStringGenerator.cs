@@ -15,14 +15,14 @@ public sealed class RandomStringGenerator
     private const int SelfDeprecatingFragmentChance      = 70;
     private const int ExtraSelfDeprecatingFragmentChance = 15;
     
-    private const int BoundaryCorruptionChance = 42;
-    private const int WordCorruptionChance = 16;
+    private const int BoundaryCorruptionChance = 20;
+    private const int WordCorruptionChance = 5;
     private const int JoinAfterCorruptionChance = 65;
 
     private const int HexFragmentChance = 65;
 
-    private const int ExtraKaomojiChance = 70;
-    private const int ThirdKaomojiChance = 25;
+    private const int ExtraKaomojiChance = 40;
+    private const int ThirdKaomojiChance = 16;
 
     private const int MinHexLength = 2;
     private const int MaxHexLength = 8;
